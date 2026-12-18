@@ -8,7 +8,7 @@
 
 | 项目 | 关键问题 | 可运行的测试 | 实物验证边界 |
 |---|---|---|---|
-| [CRT-WXSC](samples/stm32) · STM32 / FreeRTOS | 一个移位错误会破坏哪些数据？ | [协议回归](samples/stm32/tests/protocol.c) · [注入错误](tests/mutation.py) | 独立 ST-LINK 采样记录，未覆盖串口线路质量 |
+| [CRT-WXSC](samples/stm32) · STM32 / FreeRTOS | 一个移位错误会破坏哪些数据？ | [协议回归](samples/stm32/tests/protocol.c) · [注入错误](tests/mutation.py) | ST-LINK 与 E34 接收端同步采集，串口完整性未通过 |
 | [i.MX6ULL](samples/ota) · Linux A/B OTA | 尝试次数用完后，调用方会看到什么？ | [内存状态机](tests/ota.c) | 未操作分区、看门狗或真实启动程序 |
 | [CloudTap](samples/nfc) · NFC × Web | 同一网址能否只消费一次，又允许再次碰卡？ | [入口与历史记录](tests/nfc.cjs) | R3 设计检查有记录，射频、点灯与手机联调待测 |
 
@@ -22,7 +22,17 @@
 |---|---|
 | 模拟与 CI | 串口分块、CRC、丢帧、错序、重复、计数停滞、镜像不匹配和执行边界 |
 | 历史 RAM 回放 | 59.997 秒未达标，61.012 秒通过，分别判定 |
-| 同步真机采集 | 待确认 ST-LINK、板号与只接收的串口。无烧录或复位入口 |
+| 同步真机采集 | 已完成 180 秒联测，RTOS PASS、串口 FAIL、数量对照 BLOCKED |
+
+### E34 断流与恢复 · 从实测到回归
+
+两次手动复位接收端后均重新收到有效帧。第二次断流期间，连续 12 个完整秒内板上 ADC DMA 启动计数增加 **2,399**，接收端为 **0 字节**。恢复后仍有序号跳变，故障原因待两端同步抓取确认。
+
+[查看完整实验与选帧依据](docs/e34-recovery.md) · [四段脱敏帧](hil/fixtures) · [回归测试](hil/test_recovery.py) · [CI 记录](https://github.com/LJR3333/AI-Embedded-Workflow/actions/workflows/host.yml)
+
+![180 秒内板上计数、接收字节和跳号次数](docs/assets/e34-timeline.svg)
+
+运行 `python -B hil/test_recovery.py`。两段连续数据应通过，两段恢复初期的数据应被拒绝。四项测试通过表示解析器正确识别了异常，无线链路仍需排查。
 
 ## V1.3 · 在自己的项目里复用
 

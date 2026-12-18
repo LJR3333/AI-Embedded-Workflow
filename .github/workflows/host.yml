@@ -14,6 +14,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -B hil/test_hil.py
+      - run: python3 -B hil/test_recovery.py
       - run: python3 -B hil/run.py simulate
   host:
     runs-on: ubuntu-latest
