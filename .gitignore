@@ -1,0 +1,8 @@
+__pycache__/
+*.obj
+*.exe
+.env*
+*.sqlite*
+*.log
+private/
+build/
