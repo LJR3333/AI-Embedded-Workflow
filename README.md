@@ -4,13 +4,30 @@
 
 **从一次 ADC 移位错误，到一张碰触后打开网页的 NFC 卡。** 三个独立项目展示同一个工程问题：AI 参与开发后，怎样证明改动符合预期？
 
-[测试报告](#v12-自动化测试报告) · [调试曲线](#agent-板上调试曲线) · [板卡设计](#cloudtap-r3-板卡设计) · [快速复现](#快速复现) · [Agent 工作流](docs/workflow.md) · [验证记录](docs/evidence.md) · [Actions 配置](.github/workflows/host.yml) · [历史 PR](https://github.com/cyx7675/WXSC/pull/1)
+[搭建与使用](docs/setup.md) · [测试报告](#v12-自动化测试报告) · [调试曲线](#agent-板上调试曲线) · [板卡设计](#cloudtap-r3-板卡设计) · [快速复现](#快速复现) · [Agent 工作流](docs/workflow.md) · [验证记录](docs/evidence.md) · [Actions 配置](.github/workflows/host.yml) · [历史 PR](https://github.com/cyx7675/WXSC/pull/1)
 
 | 项目 | 关键问题 | 可运行的测试 | 实物验证边界 |
 |---|---|---|---|
 | [CRT-WXSC](samples/stm32) · STM32 / FreeRTOS | 一个移位错误会破坏哪些数据？ | [协议回归](samples/stm32/tests/protocol.c) · [注入错误](tests/mutation.py) | 独立 ST-LINK 采样记录，未覆盖串口线路质量 |
 | [i.MX6ULL](samples/ota) · Linux A/B OTA | 尝试次数用完后，调用方会看到什么？ | [内存状态机](tests/ota.c) | 未操作分区、看门狗或真实启动程序 |
 | [CloudTap](samples/nfc) · NFC × Web | 同一网址能否只消费一次，又允许再次碰卡？ | [入口与历史记录](tests/nfc.cjs) | R3 设计检查有记录，射频、点灯与手机联调待测 |
+
+## V1.3 · 在自己的项目里复用
+
+[环境搭建与使用方法](docs/setup.md) · [六张 Agent 任务卡](templates/tasks.md) · [工程规范](AGENTS.md) · [工程 Profile](templates/profile.md) · [验收报告模板](templates/evidence.md)
+
+先在仓库根目录运行 `python tools/doctor.py`（Linux 用 `python3`），再按下方「快速复现」启动回归。若使用支持仓库 Skill 的客户端，可直接复制下面的任务。
+
+> 用 `$embedded-host-regression` 运行 STM32 主机回归，证明测试能抓住 ADC 移位错误。报告基线、失败断言和外层退出码，不连接设备。
+
+| 何时使用 | 仓库级 Skill | 交付物 |
+|---|---|---|
+| 接手陌生项目 | [embedded-profile-audit](.agents/skills/embedded-profile-audit/SKILL.md) | 有出处的工程参数、冲突和阻塞项 |
+| 检查代码行为 | [embedded-host-regression](.agents/skills/embedded-host-regression/SKILL.md) | 正常输入、反例及实际退出码 |
+| 解读板上数据 | [embedded-trace-review](.agents/skills/embedded-trace-review/SKILL.md) | 曲线能支持的结论和需要补采的证据 |
+| 提交前整理结果 | [embedded-change-brief](.agents/skills/embedded-change-brief/SKILL.md) | 按版本区分的验证矩阵、风险和回退方案 |
+
+这些 Skill 是本仓库为三个案例编写的独立说明。可单独复制到其他工程，使用前替换项目路径与验证命令。CI 检查文件结构及主机测试，不调用模型。
 
 ## CRT-WXSC 团队分工
 

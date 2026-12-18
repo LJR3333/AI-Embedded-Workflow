@@ -20,6 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - run: python3 tools/doctor.py ${{ matrix.suite }}
       - run: python3 check.py ${{ matrix.suite }}
       - if: always()
         run: echo "### ${{ matrix.suite }} · ${{ job.status }} · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
