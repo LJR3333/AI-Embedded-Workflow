@@ -4,7 +4,7 @@
 
 **从一次 ADC 移位错误，到一张碰触后打开网页的 NFC 卡。** 三个独立项目展示同一个工程问题：AI 参与开发后，怎样证明改动符合预期？
 
-[快速复现](#快速复现) · [Agent 工作流](docs/workflow.md) · [验证记录](docs/evidence.md) · [Actions 配置](.github/workflows/host.yml) · [历史 PR](https://github.com/cyx7675/WXSC/pull/1)
+[测试报告](#v12-自动化测试报告) · [调试曲线](#agent-板上调试曲线) · [板卡设计](#cloudtap-r3-板卡设计) · [快速复现](#快速复现) · [Agent 工作流](docs/workflow.md) · [验证记录](docs/evidence.md) · [Actions 配置](.github/workflows/host.yml) · [历史 PR](https://github.com/cyx7675/WXSC/pull/1)
 
 | 项目 | 关键问题 | 可运行的测试 | 实物验证边界 |
 |---|---|---|---|
@@ -20,6 +20,60 @@
 |---|---|
 | [LJR3333](https://github.com/LJR3333) | STM32 下位机固件开发，包括 FreeRTOS 任务、传感器采集和通信 |
 | [cyx7675](https://github.com/cyx7675) | 上位机开发，将上位机与下位机代码整合到 WXSC 项目仓库 |
+
+## V1.2 自动化测试报告
+
+**2026-12-18 · Windows 主机回归 3/3 通过**　[Ubuntu 三组测试记录](https://github.com/LJR3333/AI-Embedded-Workflow/actions/runs/50301880085) · [最新 CI](https://github.com/LJR3333/AI-Embedded-Workflow/actions/workflows/host.yml) · [完整验证记录](docs/evidence.md)
+
+| 测试入口 | 自动检查了什么 | 结果 |
+|---|---|---|
+| [STM32](tests/mutation.py) | CRC、报文布局、4096 组伪随机 ADC 向量。临时副本把右移 4 位改为 3 位，固定向量断言成功拦截 | PASS |
+| [Linux OTA](tests/ota.c) | 内存模拟 A/B 试启动、回退、写失败和错误槽确认。次数耗尽时选回 B 且返回 `-1`，仍需核对调用方处理 | PASS |
+| [NFC Web](tests/nfc.cjs) | 模拟浏览器访问 `#nfc`，核对路径与查询参数保留、重复消费保护和再次进入 | PASS |
+
+下方曲线来自此前的独立板上观测。CI 只运行主机测试，不连接开发板。
+
+## Agent 板上调试曲线
+
+2026-12-14，Agent 先核对板上固件与 AXF 装载段，再通过 ST-LINK 只读采集运行中的 RAM 和寄存器。采集期间未停核、复位或烧录。
+
+### IMU 动起来后，六轴数据有没有响应？
+
+![手动移动 IMU 时三轴角速度与加速度的时间曲线](docs/assets/imu-motion.png)
+
+**动态响应 PASS。** 18.045 秒内记录 626 个快照，三轴角速度均出现正负变化。CAN1 接收计数增加 7216，加速度与角速度解析计数各增加 3608。USB 随后断开，统计仅覆盖图中这段时间。
+
+**帧配对待核实。** 异步读取 RAM 无法确认每对数据来自同一采样时刻。下一步需要带时间戳的 CAN 总线抓包。
+
+### ADC 十通道有没有持续搬运？
+
+![十通道 ADC 对比图，蓝色为 DMA 原始值，橙色为任务输出，绿色为离线参考](docs/assets/adc-dma.png)
+
+**DMA 搬运 PASS。** 20 秒内采集 5581 个快照，十路原始值和任务输出均有变化。每秒都观察到 DMA 剩余计数 1–10，1117 次状态抽查未发现 DMA 错误或 ADC 溢出。
+
+蓝线和橙线来自板上实测。**绿线是主机离线计算的 EMA 参考值**，该版固件未启用平滑。验证输入精度仍需逐路施加已知电压。
+
+<details>
+<summary>FreeRTOS 复测记录 · 第一次为什么未通过？</summary>
+
+2026-12-15 的验收要求单次覆盖至少 60 秒。首轮只有 59.997 秒，判定 FAIL。仅延长采集窗口后重新采样，第二轮覆盖 61.012 秒，306 个快照之间的 305 段业务计数均推进，判定 PASS。两轮数据独立统计。
+
+</details>
+
+## CloudTap R3 板卡设计
+
+![CloudTap R3 正反面设计图，正面三处发光位置与背面元件布局](docs/assets/cloudtap-r3.png)
+
+**产品路径**　手机碰卡 → 读取网址 → 进入 `/#nfc` → 播放迎接动画 → 身份验证。上图是正反面设计稿，尚无实物点灯或手机读卡结论。
+
+原理图与 PCB 网表核对覆盖 **10 个元件、26 个引脚**。布线检查保留 D006 铺地提醒，设计时为 NFC 线圈区域留空。后续需用样板测量读卡距离、点灯表现和手机跳转。
+
+<details>
+<summary>展开查看 PCB 叠层与天线走线</summary>
+
+![CloudTap R3 顶视叠层图，蓝色为外围线圈走线，底面图案在顶视下呈镜像](docs/assets/cloudtap-pcb.png)
+
+</details>
 
 ## 快速复现
 
