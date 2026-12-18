@@ -1,0 +1,9 @@
+{
+  "board": "",
+  "probe": "",
+  "port": "",
+  "baud": 115200,
+  "rx_only": false,
+  "axf": "",
+  "sha256": ""
+}

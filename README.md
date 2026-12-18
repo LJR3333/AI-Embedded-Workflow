@@ -4,13 +4,25 @@
 
 **从一次 ADC 移位错误，到一张碰触后打开网页的 NFC 卡。** 三个独立项目展示同一个工程问题：AI 参与开发后，怎样证明改动符合预期？
 
-[搭建与使用](docs/setup.md) · [测试报告](#v12-自动化测试报告) · [调试曲线](#agent-板上调试曲线) · [板卡设计](#cloudtap-r3-板卡设计) · [快速复现](#快速复现) · [Agent 工作流](docs/workflow.md) · [验证记录](docs/evidence.md) · [Actions 配置](.github/workflows/host.yml) · [历史 PR](https://github.com/cyx7675/WXSC/pull/1)
+[HIL 平台](docs/hil.md) · [搭建与使用](docs/setup.md) · [测试报告](#v12-自动化测试报告) · [调试曲线](#agent-板上调试曲线) · [板卡设计](#cloudtap-r3-板卡设计) · [快速复现](#快速复现) · [Agent 工作流](docs/workflow.md) · [验证记录](docs/evidence.md) · [Actions 配置](.github/workflows/host.yml) · [历史 PR](https://github.com/cyx7675/WXSC/pull/1)
 
 | 项目 | 关键问题 | 可运行的测试 | 实物验证边界 |
 |---|---|---|---|
 | [CRT-WXSC](samples/stm32) · STM32 / FreeRTOS | 一个移位错误会破坏哪些数据？ | [协议回归](samples/stm32/tests/protocol.c) · [注入错误](tests/mutation.py) | 独立 ST-LINK 采样记录，未覆盖串口线路质量 |
 | [i.MX6ULL](samples/ota) · Linux A/B OTA | 尝试次数用完后，调用方会看到什么？ | [内存状态机](tests/ota.c) | 未操作分区、看门狗或真实启动程序 |
 | [CloudTap](samples/nfc) · NFC × Web | 同一网址能否只消费一次，又允许再次碰卡？ | [入口与历史记录](tests/nfc.cjs) | R3 设计检查有记录，射频、点灯与手机联调待测 |
+
+## V2.0 · CRT-WXSC 被动 HIL
+
+[搭建与验收](docs/hil.md) · [双通道采集](hil/device.py) · [自动判定](hil/verify.py) · [故障用例](hil/test_hil.py)
+
+从仓库根目录运行 `python -B hil/run.py simulate` 即可进行无板演练。只读模式将 ST-LINK 的 FreeRTOS 业务计数与 USART2 二进制遥测对照，单独保存原始数据、退出码与报告。
+
+| 证据层 | 当前验证范围 |
+|---|---|
+| 模拟与 CI | 串口分块、CRC、丢帧、错序、重复、计数停滞、镜像不匹配和执行边界 |
+| 历史 RAM 回放 | 59.997 秒未达标，61.012 秒通过，分别判定 |
+| 同步真机采集 | 待确认 ST-LINK、板号与只接收的串口。无烧录或复位入口 |
 
 ## V1.3 · 在自己的项目里复用
 
@@ -138,4 +150,4 @@ flowchart TD
 
 [原始 C 测试](https://github.com/cyx7675/WXSC/blob/f4685252e5519cdfc0918f1398a51f19a11d7b10/tests/protocol.c) · [原始工作流](https://github.com/cyx7675/WXSC/blob/f4685252e5519cdfc0918f1398a51f19a11d7b10/.github/workflows/protocol.yml)
 
-以上链接来自 WXSC 团队项目的历史记录。本仓库的 [host.yml](.github/workflows/host.yml) 在推送、PR 或手动触发时分三组运行，[查看本仓库三组测试结果](https://github.com/LJR3333/AI-Embedded-Workflow/actions/workflows/host.yml)。仓库仅收录精简源码、主机测试及脱敏摘要，未包含可烧录固件、私密网站、生产文件或设备凭据。
+以上链接来自 WXSC 团队项目的历史记录。本仓库的 [host.yml](.github/workflows/host.yml) 在推送、PR 或手动触发时运行三组主机回归和 HIL 离线测试，[查看本仓库测试结果](https://github.com/LJR3333/AI-Embedded-Workflow/actions/workflows/host.yml)。仓库仅收录精简源码、主机测试及脱敏摘要，未包含可烧录固件、私密网站、生产文件或设备凭据。
