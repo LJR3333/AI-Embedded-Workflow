@@ -1,5 +1,7 @@
 # AI Embedded Workflow
 
+[![Host regression](https://github.com/LJR3333/AI-Embedded-Workflow/actions/workflows/host.yml/badge.svg?branch=main)](https://github.com/LJR3333/AI-Embedded-Workflow/actions/workflows/host.yml)
+
 **从一次 ADC 移位错误，到一张碰触后打开网页的 NFC 卡。** 三个独立项目展示同一个工程问题：AI 参与开发后，怎样证明改动符合预期？
 
 [快速复现](#快速复现) · [Agent 工作流](docs/workflow.md) · [验证记录](docs/evidence.md) · [Actions 配置](.github/workflows/host.yml) · [历史 PR](https://github.com/cyx7675/WXSC/pull/1)
@@ -56,4 +58,4 @@ flowchart TD
 
 [原始 C 测试](https://github.com/cyx7675/WXSC/blob/f4685252e5519cdfc0918f1398a51f19a11d7b10/tests/protocol.c) · [原始工作流](https://github.com/cyx7675/WXSC/blob/f4685252e5519cdfc0918f1398a51f19a11d7b10/.github/workflows/protocol.yml)
 
-以上链接来自原工程的历史记录。本仓库的 [host.yml](.github/workflows/host.yml) 在推送、PR 或手动触发时分三组运行，尚无本仓库云端运行记录。仓库仅收录精简源码、主机测试及脱敏摘要，未包含可烧录固件、私密网站、生产文件或设备凭据。
+以上链接来自原工程的历史记录。本仓库的 [host.yml](.github/workflows/host.yml) 在推送、PR 或手动触发时分三组运行，[查看本仓库三组测试结果](https://github.com/LJR3333/AI-Embedded-Workflow/actions/workflows/host.yml)。仓库仅收录精简源码、主机测试及脱敏摘要，未包含可烧录固件、私密网站、生产文件或设备凭据。
