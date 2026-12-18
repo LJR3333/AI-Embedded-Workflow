@@ -12,6 +12,15 @@
 | [i.MX6ULL](samples/ota) · Linux A/B OTA | 尝试次数用完后，调用方会看到什么？ | [内存状态机](tests/ota.c) | 未操作分区、看门狗或真实启动程序 |
 | [CloudTap](samples/nfc) · NFC × Web | 同一网址能否只消费一次，又允许再次碰卡？ | [入口与历史记录](tests/nfc.cjs) | R3 设计检查有记录，射频、点灯与手机联调待测 |
 
+## CRT-WXSC 团队分工
+
+[WXSC](https://github.com/cyx7675/WXSC) 是我们共同开发的项目。本仓库由 LJR3333 维护，选取下位机的协议处理、故障注入和自动化回归作为展示案例。
+
+| 成员 | 负责内容 |
+|---|---|
+| [LJR3333](https://github.com/LJR3333) | STM32 下位机固件开发，包括 FreeRTOS 任务、传感器采集和通信 |
+| [cyx7675](https://github.com/cyx7675) | 上位机开发，将上位机与下位机代码整合到 WXSC 项目仓库 |
+
 ## 快速复现
 
 需要 Python 3.10+、Node.js 24 和 C 编译器。无第三方 Python 或 npm 依赖。测试只在主机运行，不接板、不访问网站、不写卡。
@@ -58,4 +67,4 @@ flowchart TD
 
 [原始 C 测试](https://github.com/cyx7675/WXSC/blob/f4685252e5519cdfc0918f1398a51f19a11d7b10/tests/protocol.c) · [原始工作流](https://github.com/cyx7675/WXSC/blob/f4685252e5519cdfc0918f1398a51f19a11d7b10/.github/workflows/protocol.yml)
 
-以上链接来自原工程的历史记录。本仓库的 [host.yml](.github/workflows/host.yml) 在推送、PR 或手动触发时分三组运行，[查看本仓库三组测试结果](https://github.com/LJR3333/AI-Embedded-Workflow/actions/workflows/host.yml)。仓库仅收录精简源码、主机测试及脱敏摘要，未包含可烧录固件、私密网站、生产文件或设备凭据。
+以上链接来自 WXSC 团队项目的历史记录。本仓库的 [host.yml](.github/workflows/host.yml) 在推送、PR 或手动触发时分三组运行，[查看本仓库三组测试结果](https://github.com/LJR3333/AI-Embedded-Workflow/actions/workflows/host.yml)。仓库仅收录精简源码、主机测试及脱敏摘要，未包含可烧录固件、私密网站、生产文件或设备凭据。
