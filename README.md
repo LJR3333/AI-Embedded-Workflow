@@ -10,7 +10,7 @@
 |---|---|---|---|
 | [CRT-WXSC](samples/stm32) · STM32 / FreeRTOS | 一个移位错误会破坏哪些数据？ | [协议回归](samples/stm32/tests/protocol.c) · [注入错误](tests/mutation.py) | ST-LINK 与 E34 接收端同步采集，串口完整性未通过 |
 | [i.MX6ULL](samples/ota) · Linux A/B OTA | 尝试次数用完后，调用方会看到什么？ | [内存状态机](tests/ota.c) | 未操作分区、看门狗或真实启动程序 |
-| [CloudTap](samples/nfc) · NFC × Web | 同一网址能否只消费一次，又允许再次碰卡？ | [入口与历史记录](tests/nfc.cjs) | R3 设计检查有记录，射频、点灯与手机联调待测 |
+| [CloudTap](docs/nfc-web.md) · NFC × Web | 如何让碰卡触发一次迎接，同时保护用户数据？ | [网页入口回归](tests/nfc.cjs) · [服务端验证记录](docs/nfc-web.md#本地服务端回归) | 本地权限与 30 种组合通过，公网 HTTPS 和实卡联调待验 |
 
 ## V2.0 · CRT-WXSC 被动 HIL
 
@@ -113,6 +113,18 @@
 ![CloudTap R3 顶视叠层图，蓝色为外围线圈走线，底面图案在顶视下呈镜像](docs/assets/cloudtap-pcb.png)
 
 </details>
+
+## CloudTap Web 进度
+
+手机打开带 `#nfc` 的网址时，网页播放迎接动画并移除标记。刷新页面不会重复触发，再次碰卡仍可进入。卡片只提供入口，私人内容由服务端按身份授权。
+
+| 验证环节 | 最新证据 |
+| --- | --- |
+| 公开样例 | [入口测试](tests/nfc.cjs)覆盖重复访问、历史记录和查询参数保留，可运行 `node tests/nfc.cjs` 复现 |
+| 私有应用 | Node.js + SQLite 本地回归通过，覆盖验证码尝试上限、权限隔离、重启恢复和双人互动的 30 种组合 |
+| 云端与样板 | 已配置服务和 Caddy，本机 HTTP 返回 308。上次公网验证超时，证书、手机跳转与 R3 射频效果待验 |
+
+[查看测试条件与端到端验收步骤](docs/nfc-web.md) · [查看公开 CI](https://github.com/LJR3333/AI-Embedded-Workflow/actions/workflows/host.yml)
 
 ## 快速复现
 
